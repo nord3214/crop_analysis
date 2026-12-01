@@ -7,6 +7,10 @@ from data.analysis import FIGURES_DIR, MONTH_PRCPT_DICT, MONTH_TAVG_DICT, TABLES
 
 SUMMARY_LOG_PATH = TABLES_DIR / "regression_summaries.txt"
 QUADRATIC_RESULTS_PATH = TABLES_DIR / "quadratic_results.csv"
+ROBUSTNESS_RESULTS_PATH = TABLES_DIR / "robustness_sparse_counties.csv"
+
+# natural break in the data: dropped counties have 1-6 years, all others 17+
+MIN_YEARS_PER_COUNTY = 10
 
 
 def run_panel_regression_monthly(df: pd.DataFrame, exog_vars_names: list):
@@ -26,6 +30,11 @@ def run_panel_regression_monthly(df: pd.DataFrame, exog_vars_names: list):
     print(results.summary)
 
     return results
+
+
+def drop_sparse_counties(df: pd.DataFrame, min_years: int) -> pd.DataFrame:
+    years_per_county = df.groupby("region_name")["year"].transform("count")
+    return df[years_per_county >= min_years].copy()
 
 
 def add_centered_square(df: pd.DataFrame, var: str) -> None:
@@ -103,20 +112,49 @@ if __name__ == "__main__":
     monthly_results = run_panel_regression_monthly(monthly_panel_df, monthly_vars)
 
     quadratic_vars = ["prcp_oct", "tavg_apr"]
+    quadratic_exog = monthly_vars + [f"{var}_squared" for var in quadratic_vars]
     quadratic_panel_df = monthly_panel_df.copy()
     for var in quadratic_vars:
         add_centered_square(quadratic_panel_df, var)
-    quad_results = run_panel_regression_monthly(
-        quadratic_panel_df, monthly_vars + [f"{var}_squared" for var in quadratic_vars]
-    )
+    quad_results = run_panel_regression_monthly(quadratic_panel_df, quadratic_exog)
+
+    # robustness: re-estimate Models 2 and 3 without counties that have too few years for within-county comparisons
+    robust_panel_df = drop_sparse_counties(monthly_panel_df, MIN_YEARS_PER_COUNTY)
+    for var in quadratic_vars:
+        add_centered_square(robust_panel_df, var)
+    robust_monthly_results = run_panel_regression_monthly(robust_panel_df, monthly_vars)
+    robust_quad_results = run_panel_regression_monthly(robust_panel_df, quadratic_exog)
 
     with open(SUMMARY_LOG_PATH, "w", encoding="utf-8") as f:
         for name, results in [
             ("Model 1: growing-season totals", baseline_results),
             ("Model 2: monthly", monthly_results),
             ("Model 3: monthly + quadratic (prcp_oct, tavg_apr)", quad_results),
+            (f"Robustness Model 2: counties with >= {MIN_YEARS_PER_COUNTY} years", robust_monthly_results),
+            (f"Robustness Model 3: counties with >= {MIN_YEARS_PER_COUNTY} years", robust_quad_results),
         ]:
             f.write(f"{name}\n{results.summary}\n\n")
+
+    quadratic_terms = quadratic_vars + [f"{var}_squared" for var in quadratic_vars]
+    robustness_rows = []
+    for model, sample, results, terms in [
+        ("Model 2", "full", monthly_results, quadratic_vars),
+        ("Model 2", "dense counties", robust_monthly_results, quadratic_vars),
+        ("Model 3", "full", quad_results, quadratic_terms),
+        ("Model 3", "dense counties", robust_quad_results, quadratic_terms),
+    ]:
+        for term in terms:
+            robustness_rows.append({
+                "model": model,
+                "sample": sample,
+                "n_obs": results.nobs,
+                "term": term,
+                "coef": results.params[term],
+                "pvalue": results.pvalues[term],
+            })
+    robustness_summary = pd.DataFrame(robustness_rows)
+    robustness_summary.to_csv(ROBUSTNESS_RESULTS_PATH, index=False)
+    print(robustness_summary)
 
     quadratic_summary = pd.DataFrame(
         [summarize_quadratic(quad_results, quadratic_panel_df, var) for var in quadratic_vars]
