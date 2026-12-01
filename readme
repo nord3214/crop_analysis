@@ -1,1 +1,26 @@
-Project to determine relation between cropyield (peanuts) and extreme weather conditions in Florida
+The Effect of Weather Anomalies on Peanut Yield in Florida
+
+Econometrics project estimating the relationship between growing-season weather
+and county-level peanut yields in Florida (1991-2024) with a two-way
+fixed-effects panel regression. The paper is main.tex.
+
+Data
+- Weather: NOAA nClimGrid-Daily county averages (precipitation, mean/max/min
+  temperature), April-October, downloaded by data/query_data.py.
+- Peanut yield: USDA NASS Quick Stats, county-level Florida peanut data,
+  downloaded manually to data/raw/nass/peanut_data_florida_per_cty.csv.
+
+Setup
+  poetry install
+
+Run order (from the project root)
+  python -m data.query_data    download NOAA weather data to data/raw/noaa (slow, rate-limited)
+  python -m data.parse_data    build data/final/combined_dataset.csv (for a full rebuild from raw data,
+                               uncomment parse_noaa_data() and parse_peanut_data() in its __main__ block)
+  python -m data.analysis      county-year panel, summary statistics, figures
+  python -m data.regression    fixed-effects regressions, robustness check, results logs
+
+Outputs
+- data/final/                 cleaned datasets, including the county-year panel
+- data/output/tables/         summary statistics, regression summaries, quadratic and robustness results
+- data/output/figures/        figures used in the paper

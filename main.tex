@@ -2,24 +2,35 @@
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{amsmath}
+\PassOptionsToPackage{hyphens}{url}
 \usepackage{biblatex}
 \addbibresource{citation.bib}
 
 \title{The Effect of Weather Anomalies on Peanut Yield in Florida}
 \author{Florian Ullmann}
-\date{September 2026}
+\date{December 2026}
 
 \begin{document}
 
 \maketitle
 
 \section{Introduction}
+\label{sec:introduction}
 
-This project can be reproduced using the code and data available at \url{https://github.com/nord3214/crop_analysis}.
+Peanuts are one of Florida's major field crops. In 2025, Florida farmers harvested about 167,000 acres of peanuts, producing roughly 651 million pounds \cite{FloridaAgricultureOverview}, and the state regularly ranks third in U.S. peanut production \cite{PeanutProductionUS}. Because peanut yields depend closely on temperature and water availability during specific stages of the growing season, weather is a central source of risk for producers. Understanding which weather conditions matter, and when, is therefore relevant for farmers, crop insurers and agricultural planning.
+
+This paper asks whether variation in growing-season weather is associated with peanut yields across Florida counties, and whether the timing of weather within the season matters more than its seasonal total. Existing research shows that the effects of weather on crop yields in the southeastern United States depend on when during the season the weather occurs \cite{InfluceceOfGrowingSeasonTempAnomalies}, and that the relationship between precipitation and peanut yield is nonlinear \cite{PrecipitationOnPeanuts}. These relationships have not, however, been examined for county-level peanut production in Florida.
+
+To address this question, county-level yield data from the USDA National Agricultural Statistics Service are combined with daily weather data from NOAA for 22 Florida counties between 1991 and 2024. A two-way fixed-effects regression compares each county's yield across years while removing persistent differences between counties and shocks common to all counties in a given year. Weather is measured both as growing-season totals and separately for each month of the growing season.
+
+The results show that the timing of weather matters: growing-season totals show no relationship with yield, while monthly weather is jointly highly significant. A 1$^\circ$C warmer April is associated with an average increase in yield of about 227 lb/acre, roughly 7.8\% of mean yield, and October precipitation is associated with higher yields up to about 231 mm. These results are robust to excluding counties with few years of data.
+
+The remainder of the paper is organized as follows. Section~\ref{sec:background} describes peanut production in Florida and reviews the related literature. Section~\ref{sec:dataset} describes the data, Section~\ref{sec:identification} presents the identification strategy and its assumptions, Section~\ref{sec:results} reports the results, and Section~\ref{sec:conclusion} concludes. The code and data used in this project are available at \url{https://github.com/nord3214/crop_analysis}.
 
 \newpage
 
 \section{Background}
+\label{sec:background}
 
 \subsection{Agricultural Production in Florida}
 
@@ -61,7 +72,8 @@ The weather data is obtained from the National Centers for Environmental Informa
 
 Peanut yield data comes from the USDA National Agricultural Statistics Service (NASS) Quick Stats tool:
 
-https://quickstats.nass.usda.gov/\#EC4A8F3C-FF94-3F26-B248-6FDA932248D3
+{\raggedright\url{https://quickstats.nass.usda.gov/#EC4A8F3C-FF94-3F26-B248-6FDA932248D3}\par}
+
 This source provides county-level peanut acres planted, acres harvested, total production, and yield (measured in pounds per acre) for Florida counties. Not every Florida county grows peanuts, and NASS suppresses county-level figures for very small or confidential values, so yield observations are only available for a subset of counties and years.
 
 \subsection{Combined Data}
@@ -129,6 +141,7 @@ To check this directly, Figure~\ref{fig:monthly-corr} plots the correlation betw
 \newpage
 
 \section{Identification Strategy}
+\label{sec:identification}
 
 \subsection{Empirical Specification}
 
@@ -164,7 +177,7 @@ The third extends the monthly model with squared terms for April temperature and
 \end{multline}
 
 In all three specifications, $\alpha_c$ is a county fixed effect, $\delta_t$ is a year fixed effect, and standard errors are clustered by county to account 
-for the likelihood that unobserved shocks to a given county's yield are correlated across years. Both models are estimated using the \texttt{PanelOLS} 
+for the likelihood that unobserved shocks to a given county's yield are correlated across years. All three models are estimated using the \texttt{PanelOLS}
 estimator from the Python \texttt{linearmodels} package.
 
 \subsection{Identifying Assumptions}
@@ -200,7 +213,7 @@ relationship between weather and yield: the joint F-test on both coefficients is
 The monthly model (Model 2), by contrast, is highly significant ($p < 0.001$), despite including twelve additional regressors. 
 This is a direct, model-based confirmation of the pattern suggested descriptively in Figure~\ref{fig:scatter-prcp} and 
 Figure~\ref{fig:monthly-corr}: growing-season weather totals obscure a relationship between weather and yield that becomes visible 
-once weather is disaggregated by month. For both models, the F-test for poolability strongly rejects the pooled, no-fixed-effects specification, 
+once weather is disaggregated by month. For all three models, the F-test for poolability strongly rejects the pooled, no-fixed-effects specification, 
 confirming that the county and year fixed effects are statistically necessary rather than a modeling convenience.
 The reported R-squared measures how much of the variation in yield the weather variables explain after county and year fixed effects have been removed; it is low (0.3--6.4\%) because the fixed effects absorb most of the differences in yield between counties and years.
 
@@ -210,7 +223,8 @@ The reported R-squared measures how much of the variation in yield the weather v
 \label{tab:model-comparison}
 \begin{tabular}{lrrr}
 \toprule
- & Model 1: Totals & Model 2: Monthly & Model 3: Quadratic \\
+ & Model 1 & Model 2 & Model 3 \\
+ & Totals & Monthly & Quadratic \\
 \midrule
 Weather regressors & 2 & 14 & 16 \\
 R-squared (after fixed effects) & 0.003 & 0.046 & 0.064 \\
@@ -289,6 +303,7 @@ Tavg, April (centered, squared) & 21.80** & 8.74 & 0.013 \\
 \end{table}
 
 \textit{October precipitation.} The negative squared term indicates a concave, inverted-U relationship. Holding all else constant, at an average October (87 mm of rain), an additional 10 mm of October precipitation is associated with an average increase in yield of 25.5 lb/acre. This marginal effect shrinks as rainfall increases and reaches zero at about 231 mm, the yield-maximizing level of October precipitation. The rise up to the optimum is precisely estimated, but only 2.9\% of county-years (12 of 420) received more than 231 mm, and at the highest rainfall levels the fitted effect is no longer statistically distinguishable from zero. The data therefore show that yield increases with October rainfall over almost the entire observed range and levels off around 230 mm, while the decline beyond the optimum is suggestive rather than statistically established. This pattern is consistent with Chalise and Ghimire~\cite{PrecipitationOnPeanuts}, who find that precipitation raises peanut yields up to a threshold, and suggests that the harmful effect of excessive late-season rainfall reported by Eck et al.~\cite{InfluceceOfGrowingSeasonTempAnomalies} appears only at the extreme end of the rainfall distribution observed in Florida.
+
 \textit{April temperature.} The positive squared term indicates a convex relationship, so its turning point is a minimum rather than a maximum. That minimum lies at 13.1$^\circ$C, below the coldest April in the sample (16.1$^\circ$C), so there is no optimal April temperature within the observed range. Instead, warmer Aprils are associated with higher yields throughout, and increasingly so: at an average April (19.4$^\circ$C), a 1$^\circ$C increase is associated with an average increase in yield of 275 lb/acre, holding all else constant. A plausible explanation is the planting requirement described in Section~\ref{subsec:production}: peanuts are planted once soil temperatures reach about 65--70$^\circ$F, so a warm April allows earlier planting and a longer growing season. Because the effect grows with temperature, the largest effects occur at the warmest Aprils, where few observations exist, so the size of the effect at the upper end should be interpreted with caution.
 
 \section{Conclusion}
