@@ -1,0 +1,128 @@
+Model 1: growing-season totals
+                          PanelOLS Estimation Summary                           
+================================================================================
+Dep. Variable:          yield_lb_acre   R-squared:                        0.0031
+Estimator:                   PanelOLS   R-squared (Between):              0.8752
+No. Observations:                 420   R-squared (Within):               0.0222
+Date:                Tue, Nov 10 2026   R-squared (Overall):              0.8696
+Time:                        22:40:40   Log-likelihood                   -3069.2
+Cov. Estimator:             Clustered                                           
+                                        F-statistic:                      0.5596
+Entities:                          22   P-value                           0.5719
+Avg Obs:                       19.091   Distribution:                   F(2,363)
+Min Obs:                       1.0000                                           
+Max Obs:                       34.000   F-statistic (robust):             0.3864
+                                        P-value                           0.6798
+Time periods:                      34   Distribution:                   F(2,363)
+Avg Obs:                       12.353                                           
+Min Obs:                       3.0000                                           
+Max Obs:                       20.000                                           
+                                                                                
+                             Parameter Estimates                              
+==============================================================================
+            Parameter  Std. Err.     T-stat    P-value    Lower CI    Upper CI
+------------------------------------------------------------------------------
+prcp_total    -0.0240     0.1519    -0.1577     0.8747     -0.3228      0.2748
+tavg_mean      153.44     183.48     0.8363     0.4035     -207.37      514.25
+==============================================================================
+
+F-test for Poolability: 19.975
+P-value: 0.0000
+Distribution: F(54,363)
+
+Included effects: Entity, Time
+
+Model 2: monthly
+                          PanelOLS Estimation Summary                           
+================================================================================
+Dep. Variable:          yield_lb_acre   R-squared:                        0.0460
+Estimator:                   PanelOLS   R-squared (Between):              0.9289
+No. Observations:                 420   R-squared (Within):              -0.3518
+Date:                Tue, Nov 10 2026   R-squared (Overall):              0.8747
+Time:                        22:40:40   Log-likelihood                   -3060.0
+Cov. Estimator:             Clustered                                           
+                                        F-statistic:                      1.2082
+Entities:                          22   P-value                           0.2670
+Avg Obs:                       19.091   Distribution:                  F(14,351)
+Min Obs:                       1.0000                                           
+Max Obs:                       34.000   F-statistic (robust):             3.8847
+                                        P-value                           0.0000
+Time periods:                      34   Distribution:                  F(14,351)
+Avg Obs:                       12.353                                           
+Min Obs:                       3.0000                                           
+Max Obs:                       20.000                                           
+                                                                                
+                             Parameter Estimates                              
+==============================================================================
+            Parameter  Std. Err.     T-stat    P-value    Lower CI    Upper CI
+------------------------------------------------------------------------------
+tavg_apr       227.37     94.153     2.4149     0.0163      42.194      412.55
+tavg_may      -76.608     110.91    -0.6907     0.4902     -294.75      141.53
+tavg_jun       124.85     111.93     1.1154     0.2654     -95.291      344.99
+tavg_jul      -74.426     92.490    -0.8047     0.4215     -256.33      107.48
+tavg_aug      -39.056     105.48    -0.3703     0.7114     -246.52      168.40
+tavg_sep      -28.114     86.873    -0.3236     0.7464     -198.97      142.74
+tavg_oct       17.136     71.583     0.2394     0.8109     -123.65      157.92
+prcp_apr      -0.4330     0.5758    -0.7521     0.4525     -1.5654      0.6994
+prcp_may      -1.1386     0.9521    -1.1959     0.2326     -3.0111      0.7339
+prcp_jun       0.3294     0.5800     0.5680     0.5704     -0.8112      1.4701
+prcp_jul      -0.6906     0.4908    -1.4071     0.1603     -1.6558      0.2746
+prcp_aug      -0.8568     0.5454    -1.5710     0.1171     -1.9295      0.2158
+prcp_sep       0.2439     0.2862     0.8520     0.3948     -0.3191      0.8068
+prcp_oct       1.3372     0.5463     2.4475     0.0149      0.2627      2.4117
+==============================================================================
+
+F-test for Poolability: 15.130
+P-value: 0.0000
+Distribution: F(54,351)
+
+Included effects: Entity, Time
+
+Model 3: monthly + quadratic (prcp_oct, tavg_apr)
+                          PanelOLS Estimation Summary                           
+================================================================================
+Dep. Variable:          yield_lb_acre   R-squared:                        0.0638
+Estimator:                   PanelOLS   R-squared (Between):              0.9646
+No. Observations:                 420   R-squared (Within):              -0.5829
+Date:                Tue, Nov 10 2026   R-squared (Overall):              0.9080
+Time:                        22:40:40   Log-likelihood                   -3056.0
+Cov. Estimator:             Clustered                                           
+                                        F-statistic:                      1.4859
+Entities:                          22   P-value                           0.1021
+Avg Obs:                       19.091   Distribution:                  F(16,349)
+Min Obs:                       1.0000                                           
+Max Obs:                       34.000   F-statistic (robust):             39.400
+                                        P-value                           0.0000
+Time periods:                      34   Distribution:                  F(16,349)
+Avg Obs:                       12.353                                           
+Min Obs:                       3.0000                                           
+Max Obs:                       20.000                                           
+                                                                                
+                                Parameter Estimates                                 
+====================================================================================
+                  Parameter  Std. Err.     T-stat    P-value    Lower CI    Upper CI
+------------------------------------------------------------------------------------
+tavg_apr             275.48     96.952     2.8414     0.0048      84.799      466.17
+tavg_may            -112.01     111.18    -1.0074     0.3144     -330.68      106.67
+tavg_jun             121.34     106.93     1.1348     0.2572     -88.967      331.66
+tavg_jul            -96.662     92.084    -1.0497     0.2946     -277.77      84.449
+tavg_aug            -16.819     90.790    -0.1853     0.8531     -195.38      161.74
+tavg_sep            -19.395     93.860    -0.2066     0.8364     -204.00      165.21
+tavg_oct             16.043     70.581     0.2273     0.8203     -122.77      154.86
+prcp_apr            -0.3842     0.5629    -0.6825     0.4954     -1.4913      0.7229
+prcp_may            -0.9301     0.9830    -0.9462     0.3447     -2.8636      1.0033
+prcp_jun             0.3211     0.5516     0.5821     0.5609     -0.7638      1.4060
+prcp_jul            -0.5689     0.4859    -1.1708     0.2425     -1.5245      0.3868
+prcp_aug            -0.7653     0.4770    -1.6043     0.1096     -1.7035      0.1729
+prcp_sep             0.5739     0.3143     1.8260     0.0687     -0.0442      1.1920
+prcp_oct             2.5539     0.6560     3.8930     0.0001      1.2636      3.8441
+prcp_oct_squared    -0.0089     0.0031    -2.8837     0.0042     -0.0149     -0.0028
+tavg_apr_squared     21.796     8.7412     2.4935     0.0131      4.6043      38.989
+====================================================================================
+
+F-test for Poolability: 14.415
+P-value: 0.0000
+Distribution: F(54,349)
+
+Included effects: Entity, Time
+
