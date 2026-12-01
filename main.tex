@@ -158,6 +158,29 @@ In both specifications, $\alpha_c$ is a county fixed effect, $\delta_t$ is a yea
 for the likelihood that unobserved shocks to a given county's yield are correlated across years. Both models are estimated using the \texttt{PanelOLS} 
 estimator from the Python \texttt{linearmodels} package.
 
+\subsection{Identifying Assumptions}
+\label{subsec:assumptions}
+
+The OLS coefficients are unbiased if the first three OLS assumptions hold; the fourth only affects the standard errors.
+
+\textit{Assumption 1 (linear in parameters)} is satisfied. Even with squared weather terms, each coefficient enters the model linearly.
+
+\textit{Assumption 2 (no perfect multicollinearity)} is satisfied, since weather varies within each county over time and is therefore not absorbed by the county fixed effects. This is also why growing-season totals and monthly variables are estimated in separate models: total precipitation is the exact sum of the monthly values. Neighboring months' weather is correlated, however, which does not bias the coefficients but inflates their standard errors.
+
+\textit{Assumption 3 (zero conditional mean, $E[\varepsilon \mid X] = 0$)} is the critical one. After removing county and year effects, the remaining weather variation must be uncorrelated with all other factors affecting yield. The main argument that it holds is that weather is outside farmers' control. The bias types that could still violate it are:
+
+\begin{itemize}
+\item \textit{Simultaneity:} not a concern. Yield cannot influence rainfall or temperature.
+\item \textit{Omitted variable bias:} the most plausible omitted variable is tropical storm damage, concentrated in September and October. Storms bring heavy rain but reduce yield through wind and flooding, so omitting them likely biases the October precipitation coefficient downward. County-specific changes over time, such as the adoption of irrigation or new varieties, are also not absorbed by the year fixed effects. Factors caused by weather itself (e.g.\ irrigation in dry years, disease in wet years) are channels of the effect rather than omitted variables, so the coefficients measure the total effect of weather.
+\item \textit{Measurement error:} weather is measured as a county average rather than on individual fields, and calendar months only approximate growth stages because planting dates vary. This causes attenuation bias toward zero.
+\item \textit{Sample selection bias:} only 56.1\% of possible county-years are observed due to NASS suppression and counties entering or leaving peanut production. In addition, yield is measured per harvested acre, so abandoning the worst fields in bad years makes observed yields look better. Both likely flatten the estimated relationship toward zero.
+\item \textit{Incorrect functional form:} a linear specification assumes each additional millimeter or degree has the same effect at every level. This is tested by adding squared terms for October precipitation and April temperature.
+\end{itemize}
+
+\textit{Assumption 4 (homoskedasticity, no autocorrelation)} is likely violated, as yields within a county are correlated across years and error variance differs between counties. This does not bias the coefficients, but it invalidates default standard errors, which is why standard errors are clustered by county.
+
+Overall, Assumptions 1 and 2 hold and the violation of Assumption 4 is addressed through clustering. Assumption 3 is plausible because weather is determined independently of farming decisions. Its main remaining threats --- omitted storm damage, measurement error, and sample selection --- most likely bias the coefficients toward zero, so the estimated effects should be read as conservative.
+
 \subsection{Estimation Results}
 
 Table~\ref{tab:model-comparison} compares the overall fit of the two specifications. The growing-season aggregate model (Model 1) shows no statistically significant 
@@ -187,8 +210,11 @@ N & 420 & 420 \\
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:monthly-coefs} reports the full set of coefficients from the monthly specification. Two months stand out as individually significant 
-at the 5\% level: April temperature ($\beta = 227.4$, $p = 0.016$) and October precipitation ($\beta = 1.34$, $p = 0.015$), both with a positive sign. 
+Table~\ref{tab:monthly-coefs} reports the full set of coefficients from the monthly specification. Two months stand out as individually significant
+at the 5\% level: April temperature ($\beta = 227.4$, $p = 0.016$) and October precipitation ($\beta = 1.34$, $p = 0.015$), both with a positive sign.
+Holding all other monthly weather variables constant, and comparing the same county across years after removing statewide year effects, a 1$^\circ$C
+increase in mean April temperature is associated with an average increase in peanut yield of 227.4 lb/acre, about 7.8\% of the sample mean yield of 2,918 lb/acre.
+Likewise, holding all else constant, an additional 10 mm of October precipitation is associated with an average increase in yield of 13.4 lb/acre.
 The October precipitation result is particularly notable: the raw correlation in Figure~\ref{fig:monthly-corr} showed October precipitation negatively 
 associated with yield, but once county and year fixed effects are controlled for, the relationship reverses sign and becomes positive. 
 This is consistent with the raw negative correlation being driven by confounding --- for example, years with poor statewide conditions 
